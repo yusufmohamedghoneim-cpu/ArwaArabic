@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مسابقة اللغة العربية – الصف التاسع</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #d4a843;
+    --gold-light: #f0c96b;
+    --deep: #0f1b2d;
+    --mid: #1a2e47;
+    --surface: #213554;
+    --border: rgba(212,168,67,0.25);
+    --green: #2ecc71;
+    --red: #e74c3c;
+    --white: #f0ead6;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: var(--deep);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Animated background stars */
+  .bg-stars {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(ellipse at 20% 80%, rgba(212,168,67,0.07) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(46,139,192,0.07) 0%, transparent 50%);
+  }
+  .star {
+    position: fixed;
+    width: 2px; height: 2px;
+    background: rgba(212,168,67,0.6);
+    border-radius: 50%;
+    animation: twinkle 3s ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%,100%{opacity:0.2;transform:scale(1)}
+    50%{opacity:1;transform:scale(1.5)}
+  }
+
+  .container { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 20px 16px; }
+
+  /* ───── SPLASH ───── */
+  #splash {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; gap: 24px; padding: 40px 20px;
+  }
+
+  .splash-emblem {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #f0c96b, #8a5c12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 56px;
+    box-shadow: 0 0 60px rgba(212,168,67,0.5), 0 0 120px rgba(212,168,67,0.2);
+    animation: pulse-gold 2.5s ease-in-out infinite;
+  }
+  @keyframes pulse-gold {
+    0%,100%{box-shadow:0 0 60px rgba(212,168,67,0.5),0 0 120px rgba(212,168,67,0.2)}
+    50%{box-shadow:0 0 80px rgba(212,168,67,0.8),0 0 160px rgba(212,168,67,0.4)}
+  }
+
+  .splash-title {
+    font-size: clamp(28px, 6vw, 42px);
+    font-weight: 900;
+    background: linear-gradient(135deg, #f0c96b, #d4a843, #f0c96b);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: 1px;
+    line-height: 1.2;
+  }
+  .splash-sub { font-size: 18px; color: rgba(240,234,214,0.65); font-weight: 500; }
+
+  .chapters-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    width: 100%; max-width: 500px;
+  }
+  .ch-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 10px;
+    text-align: center;
+  }
+  .ch-card .ch-icon { font-size: 28px; margin-bottom: 6px; }
+  .ch-card .ch-name { font-size: 13px; font-weight: 700; color: var(--gold-light); line-height: 1.3; }
+  .ch-card .ch-count { font-size: 12px; color: rgba(240,234,214,0.5); margin-top: 4px; }
+
+  .start-btn {
+    background: linear-gradient(135deg, #d4a843, #f0c96b);
+    color: #0f1b2d;
+    border: none;
+    padding: 18px 56px;
+    border-radius: 99px;
+    font-size: 20px;
+    font-weight: 800;
+    font-family: 'Tajawal', sans-serif;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 6px 30px rgba(212,168,67,0.45);
+    letter-spacing: 0.5px;
+  }
+  .start-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 40px rgba(212,168,67,0.6); }
+  .start-btn:active { transform: scale(0.97); }
+
+  /* ───── QUIZ ───── */
+  #quiz { display: none; }
+
+  .topbar {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+  }
+  .back-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--gold-light); font-size: 18px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: background 0.2s;
+  }
+  .back-btn:hover { background: rgba(212,168,67,0.15); }
+  .prog-wrap { flex: 1; height: 8px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; }
+  .prog-fill { height: 100%; background: linear-gradient(90deg, #d4a843, #f0c96b); border-radius: 99px; transition: width 0.4s cubic-bezier(.4,0,.2,1); }
+  .prog-label { font-size: 13px; color: rgba(240,234,214,0.5); white-space: nowrap; }
+
+  .stats-row { display: flex; gap: 10px; margin-bottom: 18px; }
+  .stat {
+    flex: 1; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 8px; text-align: center;
+  }
+  .stat-val { font-size: 24px; font-weight: 800; color: var(--gold-light); }
+  .stat-lbl { font-size: 11px; color: rgba(240,234,214,0.45); margin-top: 2px; }
+
+  .chapter-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(212,168,67,0.12); border: 1px solid var(--border);
+    border-radius: 99px; padding: 5px 14px; font-size: 13px; font-weight: 700;
+    color: var(--gold-light); margin-bottom: 14px;
+  }
+
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 22px 20px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .q-card::before {
+    content: '';
+    position: absolute; top: 0; right: 0;
+    width: 80px; height: 80px;
+    background: radial-gradient(circle, rgba(212,168,67,0.1), transparent 70%);
+    border-radius: 0 20px;
+  }
+  .q-num { font-size: 12px; color: rgba(240,234,214,0.4); margin-bottom: 10px; letter-spacing: 1px; text-transform: uppercase; }
+  .q-text { font-size: 19px; font-weight: 600; line-height: 1.65; color: var(--white); }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    padding: 15px 18px;
+    color: var(--white);
+    font-size: 16px;
+    font-family: 'Tajawal', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: right;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    transition: all 0.18s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .opt::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(212,168,67,0.05));
+    opacity: 0; transition: opacity 0.2s;
+  }
+  .opt:hover:not(:disabled)::before { opacity: 1; }
+  .opt:hover:not(:disabled) {
+    border-color: rgba(212,168,67,0.5);
+    transform: translateX(-4px);
+    background: rgba(212,168,67,0.08);
+  }
+  .opt.correct {
+    background: rgba(46,204,113,0.15);
+    border-color: var(--green);
+    color: #a8ffcc;
+    transform: translateX(-4px);
+  }
+  .opt.wrong {
+    background: rgba(231,76,60,0.15);
+    border-color: var(--red);
+    color: #ffaaaa;
+  }
+  .opt.reveal {
+    background: rgba(46,204,113,0.07);
+    border-color: rgba(46,204,113,0.35);
+    color: rgba(168,255,204,0.6);
+  }
+  .opt:disabled { cursor: default; }
+  .opt-icon { font-size: 20px; flex-shrink: 0; min-width: 26px; text-align: center; }
+
+  .feedback {
+    border-radius: 14px; padding: 14px 18px; margin-top: 12px; font-size: 15px;
+    font-weight: 600; line-height: 1.5; display: none;
+  }
+  .feedback.show { display: block; animation: fadeSlide 0.25s ease; }
+  @keyframes fadeSlide { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
+  .feedback.ok { background: rgba(46,204,113,0.15); border: 1px solid rgba(46,204,113,0.4); color: #a8ffcc; }
+  .feedback.bad { background: rgba(231,76,60,0.15); border: 1px solid rgba(231,76,60,0.4); color: #ffb3b3; }
+
+  .next-btn {
+    width: 100%; margin-top: 14px;
+    background: linear-gradient(135deg, #d4a843, #f0c96b);
+    color: #0f1b2d; border: none;
+    padding: 16px; border-radius: 14px;
+    font-size: 17px; font-weight: 800;
+    font-family: 'Tajawal', sans-serif;
+    cursor: pointer; display: none;
+    transition: transform 0.15s, opacity 0.15s;
+    box-shadow: 0 4px 20px rgba(212,168,67,0.35);
+  }
+  .next-btn.show { display: block; animation: fadeSlide 0.25s ease; }
+  .next-btn:hover { transform: translateY(-2px); }
+  .next-btn:active { transform: scale(0.98); }
+
+  /* ───── RESULT ───── */
+  #result {
+    display: none; text-align: center;
+    min-height: 100vh;
+    flex-direction: column; align-items: center; justify-content: center;
+    padding: 40px 20px; gap: 20px;
+  }
+  .result-emoji { font-size: 80px; animation: bounceIn 0.6s cubic-bezier(.36,.07,.19,.97); }
+  @keyframes bounceIn { 0%{transform:scale(0)}60%{transform:scale(1.1)}100%{transform:scale(1)} }
+  .result-title { font-size: 30px; font-weight: 900; color: var(--gold-light); }
+  .result-sub { font-size: 16px; color: rgba(240,234,214,0.6); }
+
+  .score-ring {
+    width: 150px; height: 150px;
+    border-radius: 50%;
+    background: conic-gradient(var(--gold) var(--pct), rgba(255,255,255,0.08) 0);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    box-shadow: 0 0 50px rgba(212,168,67,0.4);
+  }
+  .score-inner {
+    width: 118px; height: 118px;
+    border-radius: 50%;
+    background: var(--deep);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .score-num { font-size: 40px; font-weight: 900; color: var(--gold-light); line-height: 1; }
+  .score-denom { font-size: 14px; color: rgba(240,234,214,0.5); }
+
+  .medals-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .medal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 18px; font-size: 14px; font-weight: 600;
+  }
+
+  .replay-btn {
+    background: linear-gradient(135deg, #d4a843, #f0c96b);
+    color: #0f1b2d; border: none;
+    padding: 16px 44px; border-radius: 99px;
+    font-size: 18px; font-weight: 800;
+    font-family: 'Tajawal', sans-serif;
+    cursor: pointer;
+    transition: transform 0.15s;
+    box-shadow: 0 6px 28px rgba(212,168,67,0.45);
+  }
+  .replay-btn:hover { transform: translateY(-3px); }
+
+  /* Streak toast */
+  .streak-toast {
+    position: fixed; top: 24px; left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: linear-gradient(135deg, #ff9f43, #e67e22);
+    color: white; padding: 12px 28px;
+    border-radius: 99px; font-size: 16px; font-weight: 800;
+    font-family: 'Tajawal', sans-serif;
+    z-index: 100; transition: transform 0.35s cubic-bezier(.34,1.56,.64,1);
+    pointer-events: none;
+    box-shadow: 0 6px 24px rgba(255,159,67,0.5);
+  }
+  .streak-toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="bg-stars" id="bgStars"></div>
+<div class="streak-toast" id="streakToast">🔥 رائع!</div>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-emblem">📖</div>
+  <div>
+    <div class="splash-title">مسابقة اللغة العربية</div>
+    <div style="font-size:14px;color:var(--gold);font-weight:700;margin-top:6px;letter-spacing:2px">الصف التاسع – التقويم النهائي</div>
+  </div>
+  <div class="splash-sub">اختبر معلوماتك في ثلاثة محاور</div>
+
+  <div class="chapters-grid">
+    <div class="ch-card">
+      <div class="ch-icon">⚔️</div>
+      <div class="ch-name">طارق بن زياد</div>
+      <div class="ch-count">11 سؤالاً</div>
+    </div>
+    <div class="ch-card">
+      <div class="ch-icon">🌹</div>
+      <div class="ch-name">الأمير الصغير</div>
+      <div class="ch-count">14 سؤالاً</div>
+    </div>
+    <div class="ch-card">
+      <div class="ch-icon">📝</div>
+      <div class="ch-name">النحو والصرف</div>
+      <div class="ch-count">8 أسئلة</div>
+    </div>
+  </div>
+
+  <button class="start-btn" onclick="startGame()">ابدأ المسابقة 🚀</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz">
+  <div class="container">
+    <div class="topbar">
+      <button class="back-btn" onclick="if(confirm('العودة للبداية؟'))location.reload()">←</button>
+      <div class="prog-wrap"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+      <span class="prog-label" id="progLabel">1 / 33</span>
+    </div>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-val" id="statScore">0</div><div class="stat-lbl">⭐ النقاط</div></div>
+      <div class="stat"><div class="stat-val" id="statStreak" style="color:#ff9f43">0🔥</div><div class="stat-lbl">التتالي</div></div>
+      <div class="stat"><div class="stat-val" id="statCorrect">0</div><div class="stat-lbl">✅ صحيح</div></div>
+    </div>
+    <div class="chapter-badge" id="chapterBadge">⚔️ طارق بن زياد</div>
+    <div class="q-card">
+      <div class="q-num" id="qNum">السؤال ١</div>
+      <div class="q-text" id="qText"></div>
+    </div>
+    <div class="options" id="opts"></div>
+    <div class="feedback" id="fb"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQ()">التالي ←</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result" style="display:flex">
+  <div class="container" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:20px;text-align:center">
+    <div class="result-emoji" id="rEmoji">🏆</div>
+    <div class="result-title" id="rTitle">ممتاز!</div>
+    <div class="result-sub" id="rSub">أحسنت أداءً رائعاً</div>
+    <div class="score-ring" id="scoreRing" style="--pct:0deg">
+      <div class="score-inner">
+        <div class="score-num" id="rScore">0</div>
+        <div class="score-denom">من 33</div>
+      </div>
+    </div>
+    <div class="medals-row" id="rMedals"></div>
+    <button class="replay-btn" onclick="location.reload()">🔄 العب مجدداً</button>
+  </div>
+</div>
+
+<script>
+// Generate background stars
+const bg = document.getElementById('bgStars');
+for(let i=0;i<60;i++){
+  const s=document.createElement('div');
+  s.className='star';
+  s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*4}s;animation-duration:${2+Math.random()*3}s;opacity:${0.2+Math.random()*0.6};width:${1+Math.random()*2}px;height:${1+Math.random()*2}px`;
+  bg.appendChild(s);
+}
+
+const Qs = [
+  // ── طارق بن زياد ──
+  {ch:"⚔️ طارق بن زياد", q:"من أيّ قبيلة كان طارق بن زياد؟",
+   o:["قبيلة قريش","قبيلة بربرية","قبيلة عربية من اليمن"], a:1},
+  {ch:"⚔️ طارق بن زياد", q:"في أيّ قرن وُلد طارق بن زياد؟",
+   o:["القرن الخامس الميلادي","القرن السادس الميلادي","القرن السابع الميلادي"], a:2},
+  {ch:"⚔️ طارق بن زياد", q:"مَن الذي جعل طارقاً أحد أبرز قواده؟",
+   o:["الخليفة الوليد بن عبد الملك","موسى بن نصير","عمر بن عبد العزيز"], a:1},
+  {ch:"⚔️ طارق بن زياد", q:"ما الذي طلبه أمراء إسبانيا من المسلمين؟",
+   o:["التخلص من الظلم والاستبداد","فتح طرق التجارة","بناء مساجد في إسبانيا"], a:0},
+  {ch:"⚔️ طارق بن زياد", q:"كم كان عدد جنود طارق عند عبور البحر؟",
+   o:["عشرة آلاف مقاتل","سبعة آلاف مقاتل","خمسة آلاف مقاتل"], a:1},
+  {ch:"⚔️ طارق بن زياد", q:"ما اسم المعركة الحاسمة التي انتصر فيها طارق؟",
+   o:["بدر","عين جالوت","وادي لكة"], a:2},
+  {ch:"⚔️ طارق بن زياد", q:"لماذا سُمّي الجبل بـ'جبل طارق'؟",
+   o:["لأنه بُني في زمن طارق","لأن طارق بناه بنفسه","لأنه وقف عليه وخطب في جنوده"], a:2},
+  {ch:"⚔️ طارق بن زياد", q:"ما أبرز صفات طارق بن زياد كما وردت في النص؟",
+   o:["التردد والبساطة","الشجاعة والصلابة","السباحة والنشاط"], a:1},
+  {ch:"⚔️ طارق بن زياد", q:"ما معنى كلمة 'فروسية' في النص؟",
+   o:["قيادة السفن","ركوب الخيل وفنون القتال","رماية السهام"], a:1},
+  {ch:"⚔️ طارق بن زياد", q:"ما ضد كلمة 'الشجاعة'؟",
+   o:["التردد","الكسل","الجبن"], a:2},
+  {ch:"⚔️ طارق بن زياد", q:"أيّ العبارات الآتية تتضمّن تشبيهاً؟",
+   o:["وُلد طارق في أواخر القرن السابع","دخل طارق المدن الأندلسية بالعدل","أصبح طارق كالصخرة في ثباته أمام الأعداء"], a:2},
+
+  // ── الأمير الصغير ──
+  {ch:"🌹 الأمير الصغير", q:"لماذا توقّف الراوي عن الرسم في طفولته؟",
+   o:["لأنه لم يحب الرسم","لأن الكبار لم يفهموا رسوماته","لأنه فشل في رسم الأفعى"], a:1},
+  {ch:"🌹 الأمير الصغير", q:"ماذا طلب الأمير الصغير من الراوي عند لقائهما الأول؟",
+   o:["أن يعطيه طعاماً","أن يرشده إلى الطريق","أن يرسم له خروفاً"], a:2},
+  {ch:"🌹 الأمير الصغير", q:"كيف عَلِم الراوي أن الأمير الصغير أتى من كوكب آخر؟",
+   o:["لأنه أخبره بذلك مباشرة","من خلال الحوار","لأنه كان يرتدي ملابس غريبة"], a:1},
+  {ch:"🌹 الأمير الصغير", q:"ما الذي أقلق الأمير الصغير بشأن كوكبه؟",
+   o:["نفاد الماء","قلة الطعام","أشجار الباوباب"], a:2},
+  {ch:"🌹 الأمير الصغير", q:"ماذا كانت تمثّل الصورة التي رسمها الراوي في طفولته؟",
+   o:["قبعة","ثعبان يبتلع فيلاً","نجم ساطع"], a:1},
+  {ch:"🌹 الأمير الصغير", q:"كيف كان الكبار يفسّرون الرسمة دائماً؟",
+   o:["بأنها طائر","بأنها قبعة","بأنها سلحفاة"], a:1},
+  {ch:"🌹 الأمير الصغير", q:"أين التقى الراوي بالأمير الصغير؟",
+   o:["في محطة قطار","في المطار","في صحراء إفريقيا"], a:2},
+  {ch:"🌹 الأمير الصغير", q:"كيف كانت حال الطيّار عندما ظهر له الأمير الصغير؟",
+   o:["نائماً في خيمته","يرسم على الرمال","يحاول إصلاح طائرته"], a:2},
+  {ch:"🌹 الأمير الصغير", q:"ما الذي جعل الراوي يعتقد أن كوكب الأمير الصغير صغير جداً؟",
+   o:["لأن الأمير قال إنه لا يرى غروب الشمس إلا مرة واحدة","لأن الأمير قال إنه يرى الغروب مرات عديدة في اليوم"], a:1},
+  {ch:"🌹 الأمير الصغير", q:"ما الذي يجعل شجرة الباوباب خطراً على كوكب الأمير الصغير؟",
+   o:["لها جذور ضخمة قد تدمر الكوكب","تستهلك كل الماء","تسبب العواصف"], a:0},
+  {ch:"🌹 الأمير الصغير", q:"ماذا يرمز اقتلاع أشجار الباوباب قبل أن تكبر؟",
+   o:["أهمية الاعتناء بالنظافة","أهمية معالجة المشكلات قبل استفحالها","أهمية حبّ الطبيعة"], a:1},
+  {ch:"🌹 الأمير الصغير", q:"ماذا يرمز نظر الأمير إلى غروب الشمس عند الحزن؟",
+   o:["الاهتمام بالفلك","أهمية التأمل في الطبيعة للتخفيف من الحزن","الرغبة في السفر"], a:1},
+  {ch:"🌹 الأمير الصغير", q:"العلاقة بين ( العناية – الاهتمام ) هي علاقة ........",
+   o:["تضاد","ترادف","عموم وخصوص"], a:1},
+  {ch:"🌹 الأمير الصغير", q:"العلاقة بين ( الجيدة – الخبيثة ) هي علاقة ........",
+   o:["ترادف","تضاد","اشتراك لفظي"], a:1},
+
+  // ── النحو والصرف ──
+  {ch:"📝 النحو والصرف", q:"استخرج الاسم الممنوع من الصرف من الجملة:\n'زرتُ مساجدَ جميلةً في المدينة'",
+   o:["المدينة","جميلة","مساجد"], a:2},
+  {ch:"📝 النحو والصرف", q:"ما سبب منع 'مساجد' من الصرف؟",
+   o:["علم مؤنث","صيغة منتهى الجموع","ختمت بألف ونون"], a:1},
+  {ch:"📝 النحو والصرف", q:"استخرج الممنوع من الصرف:\n'أعجبتني صحراءُ الربع الخالي'",
+   o:["الربع","الخالي","صحراء"], a:2},
+  {ch:"📝 النحو والصرف", q:"ما سبب منع 'صحراء' من الصرف؟",
+   o:["علم مؤنث","مختومة بألف التأنيث الممدودة","صيغة منتهى الجموع"], a:1},
+  {ch:"📝 النحو والصرف", q:"استخرج الممنوع من الصرف:\n'سلّمتُ على صديقي يزيد'",
+   o:["صديقي","يزيد","سلّمت"], a:1},
+  {ch:"📝 النحو والصرف", q:"ما سبب منع 'يزيد' من الصرف؟",
+   o:["صيغة منتهى الجموع","مختوم بألف ونون زائدتين","علم على وزن الفعل"], a:2},
+  {ch:"📝 النحو والصرف", q:"اشتهر يوسفُ بالحكمةِ والصبر.\nما إعراب كلمة 'يوسف'؟",
+   o:["فاعل مرفوع وعلامة رفعه الضمة الظاهرة","مبتدأ مرفوع","مفعول به منصوب"], a:0},
+  {ch:"📝 النحو والصرف", q:"في جملة: 'لا تحسَبِ العلمَ مقصوراً على علماء الغرب'\nما إعراب كلمة 'علماء'؟",
+   o:["فاعل مرفوع","مضاف إليه مجرور بالفتحة نيابةً عن الكسرة لأنه ممنوع من الصرف","مفعول به منصوب"], a:1},
+];
+
+let cur=0, score=0, streak=0, correct=0, answered=false;
+
+function startGame(){
+  document.getElementById('splash').style.display='none';
+  document.getElementById('result').style.display='none';
+  document.getElementById('quiz').style.display='block';
+  render();
+}
+
+function render(){
+  if(cur>=Qs.length){ showResult(); return; }
+  const q=Qs[cur]; answered=false;
+  document.getElementById('chapterBadge').textContent=q.ch;
+  document.getElementById('qNum').textContent='السؤال '+(cur+1);
+  document.getElementById('qText').textContent=q.q;
+  document.getElementById('progLabel').textContent=(cur+1)+' / '+Qs.length;
+  document.getElementById('progFill').style.width=(cur/Qs.length*100)+'%';
+  document.getElementById('statScore').textContent=score;
+  document.getElementById('statStreak').textContent=streak+'🔥';
+  document.getElementById('statCorrect').textContent=correct;
+  const fb=document.getElementById('fb');
+  fb.className='feedback'; fb.innerHTML='';
+  document.getElementById('nextBtn').className='next-btn';
+  const opts=document.getElementById('opts');
+  opts.innerHTML='';
+  q.o.forEach((op,i)=>{
+    const b=document.createElement('button');
+    b.className='opt';
+    b.innerHTML='<span>'+op+'</span><span class="opt-icon"></span>';
+    b.onclick=()=>pick(i);
+    opts.appendChild(b);
+  });
+}
+
+function pick(i){
+  if(answered) return;
+  answered=true;
+  const q=Qs[cur];
+  const btns=document.querySelectorAll('.opt');
+  btns.forEach(b=>b.disabled=true);
+  const fb=document.getElementById('fb');
+  if(i===q.a){
+    btns[i].className='opt correct';
+    btns[i].querySelector('.opt-icon').textContent='✅';
+    const bonus=streak>=2?5:0;
+    score+=10+bonus;
+    streak++; correct++;
+    fb.className='feedback show ok';
+    fb.innerHTML='<strong>✅ إجابة صحيحة!</strong>'+(streak>=3?' 🔥 تتالي '+streak+'!' :'')+(bonus?' +5 بونص!':'');
+    if(streak===3||streak===5||streak===7) showToast('🔥 رائع! '+streak+' إجابات متتالية!');
+  } else {
+    btns[i].className='opt wrong';
+    btns[i].querySelector('.opt-icon').textContent='❌';
+    btns[q.a].className='opt reveal';
+    btns[q.a].querySelector('.opt-icon').textContent='✅';
+    streak=0;
+    fb.className='feedback show bad';
+    fb.innerHTML='<strong>❌ خطأ!</strong> الإجابة الصحيحة: <strong>'+q.o[q.a]+'</strong>';
+  }
+  document.getElementById('statScore').textContent=score;
+  document.getElementById('statStreak').textContent=streak+'🔥';
+  document.getElementById('statCorrect').textContent=correct;
+  document.getElementById('nextBtn').className='next-btn show';
+}
+
+function showToast(msg){
+  const t=document.getElementById('streakToast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+function nextQ(){ cur++; render(); }
+
+function showResult(){
+  document.getElementById('quiz').style.display='none';
+  const res=document.getElementById('result');
+  res.style.display='flex';
+  document.getElementById('rScore').textContent=correct;
+  const pct=correct/Qs.length;
+  const deg=Math.round(pct*360)+'deg';
+  document.getElementById('scoreRing').style.setProperty('--pct',deg);
+  let em,ti,su;
+  if(pct>=0.9){em='🏆';ti='ممتاز! أنت بطل اللغة العربية!';su='أداء استثنائي رائع!';}
+  else if(pct>=0.75){em='⭐';ti='أحسنت! نتيجة جيدة جداً';su='على بُعد خطوات من الكمال!';}
+  else if(pct>=0.5){em='📚';ti='جيد! نتيجة مقبولة';su='راجع المادة وحاول مجدداً.';}
+  else{em='📖';ti='تحتاج إلى مراجعة';su='اقرأ الدروس ثم حاول مرة أخرى.';}
+  document.getElementById('rEmoji').textContent=em;
+  document.getElementById('rTitle').textContent=ti;
+  document.getElementById('rSub').textContent=su;
+  document.getElementById('rMedals').innerHTML=
+    '<div class="medal">⭐ '+score+' نقطة</div>'+
+    '<div class="medal">✅ '+correct+'/'+Qs.length+'</div>'+
+    '<div class="medal">🔥 أفضل تتالي: '+streak+'</div>';
+}
+</script>
+</body>
+</html>
